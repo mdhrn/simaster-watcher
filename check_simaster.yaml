@@ -1,10 +1,9 @@
-name: Check SIMASTER course offerings
+name: Check SIMASTER course offerings (Playwright)
 
 on:
   schedule:
-    # every 15 minutes. GitHub may delay this under load — treat as "best effort".
-    - cron: "*/15 * * * *"
-  workflow_dispatch: {}   # lets you trigger it manually from the Actions tab
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
 
 permissions:
   contents: write
@@ -20,7 +19,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install requests beautifulsoup4
+        run: |
+          pip install playwright beautifulsoup4 requests
+          playwright install --with-deps chromium
 
       - name: Run checker
         env:
@@ -28,7 +29,7 @@ jobs:
           SIMASTER_PASSWORD: ${{ secrets.SIMASTER_PASSWORD }}
           SIMASTER_TARGET_URL: ${{ secrets.SIMASTER_TARGET_URL }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python check_simaster.py
+        run: python check_simaster_playwright.py
 
       - name: Commit updated snapshot
         run: |
