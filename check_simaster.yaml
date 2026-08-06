@@ -1,0 +1,39 @@
+name: Check SIMASTER course offerings
+
+on:
+  schedule:
+    # every 15 minutes. GitHub may delay this under load — treat as "best effort".
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}   # lets you trigger it manually from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Run checker
+        env:
+          SIMASTER_USERNAME: ${{ secrets.SIMASTER_USERNAME }}
+          SIMASTER_PASSWORD: ${{ secrets.SIMASTER_PASSWORD }}
+          SIMASTER_TARGET_URL: ${{ secrets.SIMASTER_TARGET_URL }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python check_simaster.py
+
+      - name: Commit updated snapshot
+        run: |
+          git config user.name "simaster-watcher-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/last_snapshot.json
+          git diff --cached --quiet || git commit -m "Update snapshot [skip ci]"
+          git push
