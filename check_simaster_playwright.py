@@ -27,6 +27,7 @@ from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
 SNAPSHOT_PATH = os.path.join(os.path.dirname(__file__), "data", "last_snapshot.json")
+DEBUG_DUMP_PATH = os.path.join(os.path.dirname(__file__), "data", "debug_dump.html")
 
 
 def login_and_fetch_html(target_url: str, username: str, password: str) -> str:
